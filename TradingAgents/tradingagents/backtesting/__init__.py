@@ -1,3 +1,3 @@
-from .runner import Backtester
+from .runner import Backtester, PortfolioBacktester
 
-__all__ = ["Backtester"]
+__all__ = ["Backtester", "PortfolioBacktester"]
