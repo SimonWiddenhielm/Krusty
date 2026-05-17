@@ -110,10 +110,20 @@ class Backtester:
         for i, date in enumerate(dates, 1):
             print(f"[{i:>2}/{len(dates)}] {date} ...", end=" ", flush=True)
 
-            try:
-                _, signal = ta.propagate(self.ticker, date)
-            except Exception as e:
-                print(f"ERROR: {e}")
+            signal = None
+            for attempt in range(4):
+                try:
+                    _, signal = ta.propagate(self.ticker, date)
+                    break
+                except Exception as e:
+                    if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                        wait = 60 * (2 ** attempt)
+                        print(f"\n  Rate limited — waiting {wait}s ...", end=" ", flush=True)
+                        time.sleep(wait)
+                    else:
+                        print(f"ERROR: {e}")
+                        break
+            if signal is None:
                 continue
 
             direction = _signal_to_direction(signal)
@@ -315,10 +325,20 @@ class PortfolioBacktester:
 
             for i, date in enumerate(dates, 1):
                 print(f"  [{i:>2}/{len(dates)}] {date} ...", end=" ", flush=True)
-                try:
-                    _, signal = ta.propagate(ticker, date)
-                except Exception as e:
-                    print(f"ERROR: {e}")
+                signal = None
+                for attempt in range(4):
+                    try:
+                        _, signal = ta.propagate(ticker, date)
+                        break
+                    except Exception as e:
+                        if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                            wait = 60 * (2 ** attempt)
+                            print(f"\n    Rate limited — waiting {wait}s ...", end=" ", flush=True)
+                            time.sleep(wait)
+                        else:
+                            print(f"ERROR: {e}")
+                            break
+                if signal is None:
                     continue
 
                 direction = _signal_to_direction(signal)
